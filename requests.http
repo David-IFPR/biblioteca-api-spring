@@ -1,0 +1,189 @@
+@baseUrl = http://localhost:8080
+@tokenAdmin = {{loginAdmin.response.body.token}}
+@tokenAluno = {{loginAluno.response.body.token}}
+
+### ========== AUTH ==========
+
+### Registrar usuario comum
+POST {{baseUrl}}/auth/registrar
+Content-Type: application/json
+
+{
+  "nome": "Maria Silva",
+  "email": "maria@email.com",
+  "senha": "senha123"
+}
+
+### Login admin
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@biblioteca.com",
+  "senha": "admin123"
+}
+
+### Login aluno
+# @name loginAluno
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "aluno@biblioteca.com",
+  "senha": "aluno123"
+}
+
+### ========== AUTORES (ADMIN) ==========
+
+### Criar autor
+POST {{baseUrl}}/autores
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "nome": "José de Alencar",
+  "nacionalidade": "Brasileira"
+}
+
+### Listar autores
+GET {{baseUrl}}/autores
+Authorization: Bearer {{tokenAdmin}}
+
+### Buscar autor por id
+GET {{baseUrl}}/autores/1
+Authorization: Bearer {{tokenAdmin}}
+
+### Atualizar autor
+PUT {{baseUrl}}/autores/1
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "nome": "Machado de Assis",
+  "nacionalidade": "Brasileira"
+}
+
+### Listar livros de um autor (filtro no path)
+GET {{baseUrl}}/autores/1/livros
+Authorization: Bearer {{tokenAdmin}}
+
+### Excluir autor (só funciona se nao tiver livros)
+DELETE {{baseUrl}}/autores/4
+Authorization: Bearer {{tokenAdmin}}
+
+### ========== LIVROS (ADMIN) ==========
+
+### Criar livro
+POST {{baseUrl}}/livros
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "titulo": "Senhora",
+  "isbn": "978-85-01-09999-1",
+  "anoPublicacao": 1875,
+  "genero": "Romance",
+  "quantidadeDisponivel": 3,
+  "autorId": 1
+}
+
+### Listar todos os livros
+GET {{baseUrl}}/livros
+Authorization: Bearer {{tokenAdmin}}
+
+### Filtrar livros por titulo
+GET {{baseUrl}}/livros?titulo=Dom
+Authorization: Bearer {{tokenAdmin}}
+
+### Filtrar livros por genero
+GET {{baseUrl}}/livros?genero=Romance
+Authorization: Bearer {{tokenAdmin}}
+
+### Filtrar livros por autor
+GET {{baseUrl}}/livros?autor=Orwell
+Authorization: Bearer {{tokenAdmin}}
+
+### Filtrar livros disponiveis
+GET {{baseUrl}}/livros?disponivel=true
+Authorization: Bearer {{tokenAdmin}}
+
+### Filtrar combinando parametros
+GET {{baseUrl}}/livros?genero=Romance&disponivel=true&autor=Machado
+Authorization: Bearer {{tokenAdmin}}
+
+### Buscar livro por id
+GET {{baseUrl}}/livros/1
+Authorization: Bearer {{tokenAdmin}}
+
+### Atualizar livro
+PUT {{baseUrl}}/livros/1
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "titulo": "Dom Casmurro",
+  "isbn": "978-85-01-01234-5",
+  "anoPublicacao": 1899,
+  "genero": "Romance",
+  "quantidadeDisponivel": 3,
+  "autorId": 1
+}
+
+### Excluir livro
+DELETE {{baseUrl}}/livros/5
+Authorization: Bearer {{tokenAdmin}}
+
+### ========== EMPRESTIMOS ==========
+
+### Criar emprestimo (aluno empresta para si - usuarioId 2)
+POST {{baseUrl}}/emprestimos
+Authorization: Bearer {{tokenAluno}}
+Content-Type: application/json
+
+{
+  "usuarioId": 2,
+  "livroId": 1
+}
+
+### Listar todos emprestimos (ADMIN)
+GET {{baseUrl}}/emprestimos
+Authorization: Bearer {{tokenAdmin}}
+
+### Buscar emprestimo por id
+GET {{baseUrl}}/emprestimos/1
+Authorization: Bearer {{tokenAluno}}
+
+### Emprestimos de um usuario
+GET {{baseUrl}}/usuarios/2/emprestimos
+Authorization: Bearer {{tokenAluno}}
+
+### Devolver emprestimo
+PUT {{baseUrl}}/emprestimos/1/devolucao
+Authorization: Bearer {{tokenAluno}}
+
+### ========== USUARIOS (ADMIN) ==========
+
+### Listar usuarios
+GET {{baseUrl}}/usuarios
+Authorization: Bearer {{tokenAdmin}}
+
+### Excluir usuario
+DELETE {{baseUrl}}/usuarios/3
+Authorization: Bearer {{tokenAdmin}}
+
+### ========== TESTES COMUM (deve falhar) ==========
+
+### Aluno tentando criar autor (403)
+POST {{baseUrl}}/autores
+Authorization: Bearer {{tokenAluno}}
+Content-Type: application/json
+
+{
+  "nome": "Nao Deve Criar",
+  "nacionalidade": "Brasileira"
+}
+
+### Aluno tentando listar todos usuarios (403)
+GET {{baseUrl}}/usuarios
+Authorization: Bearer {{tokenAluno}}
